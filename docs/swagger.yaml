@@ -1,0 +1,147 @@
+basePath: /
+definitions:
+  models.HealthResponse:
+    properties:
+      cached:
+        type: boolean
+      data_source:
+        type: string
+      price:
+        type: number
+      reason:
+        type: string
+      status:
+        $ref: '#/definitions/models.HealthStatus'
+      timestamp:
+        type: integer
+    type: object
+  models.HealthStatus:
+    enum:
+    - HEALTHY
+    - CRITICAL
+    type: string
+    x-enum-varnames:
+    - StatusHealthy
+    - StatusCritical
+  models.MetricsResponse:
+    properties:
+      cache_hit_ratio:
+        type: number
+      cache_hits:
+        type: integer
+      cache_misses:
+        type: integer
+      error_rate:
+        type: number
+      last_check_time:
+        type: integer
+      total_api_calls:
+        type: integer
+      total_errors:
+        type: integer
+      total_requests:
+        type: integer
+      uptime_seconds:
+        type: integer
+    type: object
+  models.SimulateRequest:
+    properties:
+      custom_reason:
+        type: string
+      duration_seconds:
+        maximum: 3600
+        minimum: 10
+        type: integer
+      force_crash:
+        type: boolean
+    required:
+    - duration_seconds
+    type: object
+  models.SimulateResponse:
+    properties:
+      expires_at:
+        type: integer
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Backend for detecting market anomalies and triggering protocol pauses.
+  title: DeFi Circuit Breaker API
+  version: "1.0"
+paths:
+  /api/v1/health:
+    get:
+      description: Monitor USDC price and system status
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.HealthResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Check System Health
+      tags:
+      - health
+  /api/v1/metrics:
+    get:
+      description: Get system performance metrics
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.MetricsResponse'
+      summary: Get Metrics
+      tags:
+      - metrics
+  /api/v1/simulate:
+    post:
+      consumes:
+      - application/json
+      description: Simulate crash scenarios
+      parameters:
+      - description: Simulation Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.SimulateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SimulateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "429":
+          description: Too Many Requests
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Trigger Simulation
+      tags:
+      - simulation
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: X-API-Key
+    type: apiKey
+swagger: "2.0"
